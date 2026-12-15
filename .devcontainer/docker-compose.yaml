@@ -1,8 +1,8 @@
 services:
-  ros2_humble:
+  ros2_jazzy:
     build:
       context: .
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     privileged: true
     ipc: host
     pid: host
@@ -11,7 +11,7 @@ services:
     tty: true
     working_dir: /root/ros_ws/
     volumes:
-      - ..:/root/ros_ws/src/cr_pololu_maestro_nervo_node
+      - ..:/root/ros_ws/src/cr_pololu_maestro_servo_node
       - /tmp/.X11-unix:/tmp/.X11-unix
     environment:
       - DISPLAY=host.docker.internal:0.0
