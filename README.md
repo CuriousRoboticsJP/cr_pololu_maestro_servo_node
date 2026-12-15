@@ -52,6 +52,54 @@ Cycle through the built-in test poses:
 ros2 run cr_pololu_maestro_servo_node test_cr_servo_node
 ```
 
+## Show the hand in RViz
+
+`cr_hand.launch.py` starts the node, and shows the hand model from
+[CRHand_URDF_description](https://github.com/CuriousRoboticsJP/CRHand_URDF_description)
+in RViz in the same pose as the real hand:
+
+```bash
+ros2 launch cr_pololu_maestro_servo_node cr_hand.launch.py
+```
+
+Without a hand connected, add `use_device:=false`: the node then only
+echoes the commands, so you can try the view with `/hand_command`.
+
+How it works: besides `/hand_state`, the node publishes `actuator_states`
+(`sensor_msgs/JointState`), the stroke of each actuator in m (0 - 0.020).
+`cr_hand_coupling` of CRHand_URDF_description turns the strokes into the
+angles of all joints on `joint_states`, using linkage tables measured on the
+Fusion model. The 3 passive joints of the middle, ring and little fingers
+stay at their spring rest positions (2, 4 and 6 deg), as the hand has no
+sensor for them.
+
+The strokes come from the commands, not from a sensor (the actuators report
+no position), and the model moves at once while the actuators take a moment.
+
+### Channels and calibration
+
+`config/cr_hand_servo.yaml` sets which actuator is on each channel and the
+pulse widths at stroke 0 mm and 20 mm. **These values are provisional and
+not measured on a real hand yet:**
+
+| Channel | HandCommand field | Actuator | Moves |
+|---|---|---|---|
+| 0 | `palm_pos_cmd` | `thumb_cm` | thumb base rotation (`Revolute 28`) |
+| 1 | `thumb_pos_cmd` | `thumb_mcp` | thumb bend (`Revolute 27`) |
+| 2 | `index_pos_cmd` | `index` | index MP and PIP |
+| 3 | `middle_pos_cmd` | `middle` | middle MP and PIP |
+| 4 | `ring_pos_cmd` | `ring` | ring MP and PIP |
+| 5 | `little_pos_cmd` | `little` | little MP and PIP |
+
+- Command 0.0 - 1.0 is sent as a 992 - 2000 microsecond pulse.
+- Each actuator is taken to be at 0 mm (finger open) at 1000 microseconds
+  and at 20 mm (finger closed) at 2000, linear in between (PQ12-R nominal).
+
+To check them, send one channel at a time and compare the real finger with
+the model. Change the values in the file, or use your own copy with
+`params_file:=/path/to/my_hand.yaml`. Swap the two pulse widths of a channel
+if that actuator moves the other way.
+
 ## Docker + WSL2 Usage
 * WSL2 with Ubuntu 24.04
 * USBIPD which can be found [here](https://github.com/dorssel/usbipd-win)

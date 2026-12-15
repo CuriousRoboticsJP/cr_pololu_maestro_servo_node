@@ -62,8 +62,7 @@ install(TARGETS test_actuate
 
 #
 # Package files
-# (config/ and launch/ do not exist in this package yet; installing them made
-#  the colcon install step fail. Add the install rules back with the folders.)
+install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 
 
 if(BUILD_TESTING)
@@ -76,6 +75,12 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  # servo command -> actuator stroke
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_actuator_calibration test/test_actuator_calibration.cpp)
+  target_include_directories(test_actuator_calibration PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
 endif()
 
 

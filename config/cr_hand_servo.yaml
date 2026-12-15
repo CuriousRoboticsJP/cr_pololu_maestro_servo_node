@@ -1,0 +1,33 @@
+# Settings of cr_servo_node for the CR Hand.
+#
+# PROVISIONAL: the channel order and the pulse widths below have not been
+# measured on a real hand yet. Check them on your hand and change them here.
+#
+# How to check: send one channel at a time with /hand_command (see README),
+# and compare the real finger with the RViz model from cr_hand.launch.py.
+
+/**:
+  ros__parameters:
+    # false: run without the Pololu Maestro (commands are only echoed),
+    # to try the RViz view without the hand
+    use_device: true
+
+    # Actuator on each Maestro channel 0 - 5, which are palm_pos_cmd,
+    # thumb_pos_cmd, index_pos_cmd, middle_pos_cmd, ring_pos_cmd and
+    # little_pos_cmd of HandCommand. Names as in CRHand_URDF_description:
+    # thumb_cm (thumb base rotation), thumb_mcp (thumb bend), index, middle,
+    # ring, little. PROVISIONAL: palm = thumb_cm and thumb = thumb_mcp were
+    # read from the test poses (key pinch bends the thumb with palm at 0).
+    actuator_names: [thumb_cm, thumb_mcp, index, middle, ring, little]
+
+    # Pulse width (microseconds) at which each actuator is at stroke 0 mm
+    # (finger open) and at full stroke (finger closed), per channel.
+    # The stroke is linear in between. Swap the two values of a channel if
+    # that actuator moves the other way.
+    # PROVISIONAL: 1000 and 2000 are the PQ12-R nominal values. The Maestro
+    # sends 992 - 2000 for commands 0.0 - 1.0.
+    pulse_at_zero_stroke_us: [1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0]
+    pulse_at_max_stroke_us: [2000.0, 2000.0, 2000.0, 2000.0, 2000.0, 2000.0]
+
+    # Full actuator stroke in m (PQ12: 20 mm)
+    stroke_max_m: 0.020
