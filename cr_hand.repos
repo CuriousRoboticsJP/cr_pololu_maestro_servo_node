@@ -1,0 +1,13 @@
+repositories:
+  cr_hand_interfaces:
+    type: git
+    url: https://github.com/CuriousRoboticsJP/cr_hand_interfaces.git
+    version: main
+  cr_pololu_maestro_servo_node:
+    type: git
+    url: https://github.com/CuriousRoboticsJP/cr_pololu_maestro_servo_node.git
+    version: main
+  CRHand_URDF_description:
+    type: git
+    url: https://github.com/CuriousRoboticsJP/CRHand_URDF_description.git
+    version: main
