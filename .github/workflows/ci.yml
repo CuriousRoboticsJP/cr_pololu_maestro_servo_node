@@ -9,10 +9,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: ROS 2 ${{ matrix.ros_distro }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container: ros:${{ matrix.ros_distro }}-ros-base
     strategy:
       fail-fast: false
@@ -57,16 +63,18 @@ jobs:
           grep -q 'test_cr_servo_node$' executables.txt
 
       - name: Start the test node and check that it sends commands
+        timeout-minutes: 5
         run: |
           source install/setup.bash
-          ros2 run cr_pololu_maestro_servo_node test_cr_servo_node > test_node.log 2>&1 &
-          node_pid=$!
+          # Background jobs ignore SIGINT in a script, so stop the node with SIGTERM.
+          timeout -k 5 90 ros2 run cr_pololu_maestro_servo_node test_cr_servo_node > test_node.log 2>&1 &
           if timeout 60 ros2 topic echo --once /hand_command cr_hand_interfaces/msg/HandCommand; then
             result=0
           else
             echo "No /hand_command message within 60 s"; result=1
           fi
-          kill -INT $node_pid || true
-          wait $node_pid || true
+          pkill -TERM -f test_cr_servo_node || true
+          sleep 2
+          pkill -KILL -f test_cr_servo_node || true
           cat test_node.log
           exit $result
