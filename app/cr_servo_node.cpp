@@ -47,14 +47,13 @@ public:
         this->sub_hand_command = this->create_subscription<cr_hand_interfaces::msg::HandCommand>("/hand_command", 10,
             [this](const cr_hand_interfaces::msg::HandCommand::SharedPtr msg)
             {
-                this->rx_.try_lock();
+                std::lock_guard<std::mutex> lock(this->rx_);
                 this->servoCommand[0] = msg->palm_pos_cmd;
                 this->servoCommand[1] = msg->thumb_pos_cmd;
                 this->servoCommand[2] = msg->index_pos_cmd;
                 this->servoCommand[3] = msg->middle_pos_cmd;
                 this->servoCommand[4] = msg->ring_pos_cmd;
                 this->servoCommand[5] = msg->little_pos_cmd;
-                this->rx_.unlock();
             }, sub_options);
 
         // hand state publisher
@@ -74,6 +73,9 @@ public:
         this->sub_hand_command.reset();
         this->exec_state_timer_.reset();
         this->pub_hand_state.reset();
+
+        delete[] this->servoCommand;
+        delete[] this->servoState;
 
         // destroy the maestro device handle
         if (this->maestroDevice != NULL)
@@ -105,40 +107,38 @@ private:
         msg_HandState.ring = sensor_msgs::msg::JointState();
         msg_HandState.little = sensor_msgs::msg::JointState();
 
-        this->tx_.try_lock();
-        msg_HandState.palm.name.push_back("palm");
-        msg_HandState.palm.position.push_back(this->servoState[0]);
+        {
+            std::lock_guard<std::mutex> lock(this->tx_);
+            msg_HandState.palm.name.push_back("palm");
+            msg_HandState.palm.position.push_back(this->servoState[0]);
 
-        msg_HandState.thumb.name.push_back("thumb");
-        msg_HandState.thumb.position.push_back(this->servoState[1]);
+            msg_HandState.thumb.name.push_back("thumb");
+            msg_HandState.thumb.position.push_back(this->servoState[1]);
 
-        msg_HandState.index.name.push_back("index");
-        msg_HandState.index.position.push_back(this->servoState[2]);
+            msg_HandState.index.name.push_back("index");
+            msg_HandState.index.position.push_back(this->servoState[2]);
 
-        msg_HandState.middle.name.push_back("middle");
-        msg_HandState.middle.position.push_back(this->servoState[3]);
+            msg_HandState.middle.name.push_back("middle");
+            msg_HandState.middle.position.push_back(this->servoState[3]);
 
-        msg_HandState.ring.name.push_back("ring");
-        msg_HandState.ring.position.push_back(this->servoState[4]);
+            msg_HandState.ring.name.push_back("ring");
+            msg_HandState.ring.position.push_back(this->servoState[4]);
 
-        msg_HandState.little.name.push_back("little");
-        msg_HandState.little.position.push_back(this->servoState[5]);
-        this->tx_.unlock();
+            msg_HandState.little.name.push_back("little");
+            msg_HandState.little.position.push_back(this->servoState[5]);
+        }
 
         this->pub_hand_state->publish(msg_HandState);
     }
 
     void WriteCommand()
     {
-        this->rx_.try_lock();
-        this->tx_.try_lock();
+        std::scoped_lock lock(this->rx_, this->tx_);
         for (auto i = 0; i < this->maestroDevice->GetServoCount(); i++)
         {
             this->maestroDevice->SetPosition(i, this->maestroDevice->ConvertToPWMPosition(this->servoCommand[i]));
             this->servoState[i] = this->servoCommand[i];
         }
-        this->tx_.unlock();
-        this->rx_.unlock();
     }
 };
 
