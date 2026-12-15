@@ -1,10 +1,12 @@
 # cr_pololu_maestro_servo_node
+[![CI](https://github.com/CuriousRoboticsJP/cr_pololu_maestro_servo_node/actions/workflows/ci.yml/badge.svg)](https://github.com/CuriousRoboticsJP/cr_pololu_maestro_servo_node/actions/workflows/ci.yml)
+
 ROS 2 node that drives the Curious Robotics CR Hand through a Pololu Maestro
 servo controller over USB.
 
 ## Requirements
-* Ubuntu 22.04
-* ROS 2 Humble
+* Ubuntu 24.04 with ROS 2 Jazzy
+  (Ubuntu 22.04 with ROS 2 Humble also builds; CI checks both)
 * libusb-1.0-0-dev (installed by rosdep below)
 
 ## Quick start
@@ -51,7 +53,7 @@ ros2 run cr_pololu_maestro_servo_node test_cr_servo_node
 ```
 
 ## Docker + WSL2 Usage
-* WSL2 with Ubuntu 22.04
+* WSL2 with Ubuntu 24.04
 * USBIPD which can be found [here](https://github.com/dorssel/usbipd-win)
 * Connect USB device instructions [here](https://learn.microsoft.com/en-us/windows/wsl/connect-usb)
 
