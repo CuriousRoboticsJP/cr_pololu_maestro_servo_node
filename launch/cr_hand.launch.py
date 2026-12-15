@@ -1,13 +1,14 @@
-"""Drive the CR Hand and show it in RViz in the same pose.
+# Drive the CR Hand and show it in RViz in the same pose.
+#
+# cr_servo_node sends /hand_command to the hand and publishes the actuator
+# strokes on actuator_states. cr_hand_coupling (CRHand_URDF_description) turns
+# them into all joint angles on joint_states, and robot_state_publisher and
+# RViz show the model.
+#
+#   ros2 launch cr_pololu_maestro_servo_node cr_hand.launch.py
+#   ros2 launch cr_pololu_maestro_servo_node cr_hand.launch.py use_device:=false
 
-cr_servo_node sends /hand_command to the hand and publishes the actuator
-strokes on actuator_states. cr_hand_coupling (CRHand_URDF_description) turns
-them into all joint angles on joint_states, and robot_state_publisher and
-RViz show the model.
-
-  ros2 launch cr_pololu_maestro_servo_node cr_hand.launch.py
-  ros2 launch cr_pololu_maestro_servo_node cr_hand.launch.py use_device:=false
-"""
+"""Launch the CR Hand servo node with the RViz view of the hand model."""
 
 import os
 
