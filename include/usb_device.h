@@ -15,11 +15,11 @@ public:
 
   ~USB_Device();
 
-  bool Open(uint16_t vendorID, uint16_t productID, const char *serial = NULL);
+  bool Open(uint16_t vendorID, uint16_t productID, const char * serial = NULL);
 
   void Close();
 
-  libusb_device * Find(uint16_t vendorID, uint16_t productID, const char *serial = NULL);
+  libusb_device * Find(uint16_t vendorID, uint16_t productID, const char * serial = NULL);
 
   inline const char * GetSerial() const {return mSerial.c_str();}
 
@@ -29,16 +29,16 @@ public:
 
   bool ControlTransfer(
     uint8_t requestType, uint8_t request, uint16_t value, uint16_t index,
-    void *data, uint32_t size);
+    void * data, uint32_t size);
 
   bool ControlTransfer(uint8_t requestType, uint8_t request, uint16_t value, uint16_t index);
 
-  bool DataTransfer(uint8_t requestType, uint8_t request, void *data, uint32_t size);
+  bool DataTransfer(uint8_t requestType, uint8_t request, void * data, uint32_t size);
 
 protected:
   libusb_device * mDevice;
-  libusb_device_handle *mDeviceContext;
-  libusb_context *mUSBContext;
+  libusb_device_handle * mDeviceContext;
+  libusb_context * mUSBContext;
 
   std::string mVendor;
   std::string mProduct;

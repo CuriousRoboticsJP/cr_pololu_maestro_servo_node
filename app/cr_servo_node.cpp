@@ -29,47 +29,49 @@ public:
       RCLCPP_INFO(get_logger(), "Pololu Maestro device opened!");
     }
 
-        // initialize servo data
+    // initialize servo data
     this->servoCommand = new double[this->maestroDevice->GetServoCount()]();
     std::fill(this->servoCommand, this->servoCommand + this->maestroDevice->GetServoCount(), 0.0);
     this->servoState = new double[this->maestroDevice->GetServoCount()]();
     std::fill(this->servoState, this->servoState + this->maestroDevice->GetServoCount(), 0.0);
     this->WriteCommand();
 
-        // create a reentrant callback group
+    // create a reentrant callback group
     auto reentrant_group = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
     rclcpp::SubscriptionOptions sub_options;
     sub_options.callback_group = reentrant_group;
 
-        // hand command subscriber
+    // hand command subscriber
     this->sub_hand_command =
-      this->create_subscription<cr_hand_interfaces::msg::HandCommand>("/hand_command", 10,
-        [this](const cr_hand_interfaces::msg::HandCommand::SharedPtr msg)
-        {
-          std::lock_guard<std::mutex> lock(this->rx_);
-          this->servoCommand[0] = msg->palm_pos_cmd;
-          this->servoCommand[1] = msg->thumb_pos_cmd;
-          this->servoCommand[2] = msg->index_pos_cmd;
-          this->servoCommand[3] = msg->middle_pos_cmd;
-          this->servoCommand[4] = msg->ring_pos_cmd;
-          this->servoCommand[5] = msg->little_pos_cmd;
-            }, sub_options);
+      this->create_subscription<cr_hand_interfaces::msg::HandCommand>(
+      "/hand_command", 10,
+      [this](const cr_hand_interfaces::msg::HandCommand::SharedPtr msg)
+      {
+        std::lock_guard<std::mutex> lock(this->rx_);
+        this->servoCommand[0] = msg->palm_pos_cmd;
+        this->servoCommand[1] = msg->thumb_pos_cmd;
+        this->servoCommand[2] = msg->index_pos_cmd;
+        this->servoCommand[3] = msg->middle_pos_cmd;
+        this->servoCommand[4] = msg->ring_pos_cmd;
+        this->servoCommand[5] = msg->little_pos_cmd;
+      }, sub_options);
 
-        // hand state publisher
-    this->pub_hand_state = this->create_publisher<cr_hand_interfaces::msg::HandState>("/hand_state",
+    // hand state publisher
+    this->pub_hand_state = this->create_publisher<cr_hand_interfaces::msg::HandState>(
+      "/hand_state",
       10);
     this->exec_state_timer_ = this->create_wall_timer(
-            std::chrono::milliseconds(this->time_pub_state_),
+      std::chrono::milliseconds(this->time_pub_state_),
       [this]()
       {
         this->pubState();
         this->WriteCommand();
-            });
+      });
   }
 
   ~MaestroNode()
   {
-        // explicitly destroy ros objects
+    // explicitly destroy ros objects
     this->sub_hand_command.reset();
     this->exec_state_timer_.reset();
     this->pub_hand_state.reset();
@@ -77,7 +79,7 @@ public:
     delete[] this->servoCommand;
     delete[] this->servoState;
 
-        // destroy the maestro device handle
+    // destroy the maestro device handle
     if (this->maestroDevice != NULL) {
       delete this->maestroDevice;
       this->maestroDevice = NULL;
@@ -90,9 +92,9 @@ private:
   rclcpp::Publisher<cr_hand_interfaces::msg::HandState>::SharedPtr pub_hand_state;
   rclcpp::Subscription<cr_hand_interfaces::msg::HandCommand>::SharedPtr sub_hand_command;
 
-  MaestroDevice *maestroDevice;
-  double *servoCommand;
-  double *servoState;
+  MaestroDevice * maestroDevice;
+  double * servoCommand;
+  double * servoState;
   std::mutex rx_;
   std::mutex tx_;
 
@@ -134,33 +136,34 @@ private:
   {
     std::scoped_lock lock(this->rx_, this->tx_);
     for (auto i = 0; i < this->maestroDevice->GetServoCount(); i++) {
-      this->maestroDevice->SetPosition(i,
+      this->maestroDevice->SetPosition(
+        i,
         this->maestroDevice->ConvertToPWMPosition(this->servoCommand[i]));
       this->servoState[i] = this->servoCommand[i];
     }
   }
 };
 
-int main(int argc, char *argv[])
+int main(int argc, char * argv[])
 {
   try {
-        // Initialize ROS
+    // Initialize ROS
     rclcpp::init(argc, argv);
 
-        // create the node
+    // create the node
     rclcpp::NodeOptions node_options;
     node_options.automatically_declare_parameters_from_overrides(true);
     auto node = std::make_shared<MaestroNode>(node_options);
     RCLCPP_INFO(node->get_logger(), "Application Started!");
 
-        // create multi-threaded executor
+    // create multi-threaded executor
     rclcpp::executors::MultiThreadedExecutor executor;
     executor.add_node(node);
     while (rclcpp::ok()) {
       executor.spin_once();
     }
 
-        // Shutdown ROS
+    // Shutdown ROS
     RCLCPP_INFO(node->get_logger(), "Application Stopped!");
     rclcpp::shutdown();
     return 0;

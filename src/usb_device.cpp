@@ -15,7 +15,7 @@ USB_Device::~USB_Device()
   this->Close();
 }
 
-bool USB_Device::Open(uint16_t vendorID, uint16_t productID, const char *serial)
+bool USB_Device::Open(uint16_t vendorID, uint16_t productID, const char * serial)
 {
   this->mDevice = this->Find(vendorID, productID, serial);
 
@@ -24,7 +24,8 @@ bool USB_Device::Open(uint16_t vendorID, uint16_t productID, const char *serial)
   }
 
   if (libusb_open(this->mDevice, &this->mDeviceContext) != 0) {
-    printf("[usb] failed to open USB device vendor=%#04x product=%#04x serial=%s\n", vendorID,
+    printf(
+      "[usb] failed to open USB device vendor=%#04x product=%#04x serial=%s\n", vendorID,
       productID, serial);
     return false;
   }
@@ -37,29 +38,33 @@ bool USB_Device::Open(uint16_t vendorID, uint16_t productID, const char *serial)
   this->mVendorID = desc.idVendor;
   this->mProductID = desc.idProduct;
 
-    // get serial number
+  // get serial number
   char buffer[512];
   memset(buffer, 0, sizeof(buffer));
 
-  if (libusb_get_string_descriptor_ascii(this->mDeviceContext, desc.iSerialNumber,
-    (uint8_t *)buffer, sizeof(buffer)) > 0)
+  if (libusb_get_string_descriptor_ascii(
+      this->mDeviceContext, desc.iSerialNumber,
+      (uint8_t *)buffer, sizeof(buffer)) > 0)
   {
     this->mSerial = buffer;
   }
 
-  if (libusb_get_string_descriptor_ascii(this->mDeviceContext, desc.iManufacturer,
-    (uint8_t *)buffer, sizeof(buffer)) > 0)
+  if (libusb_get_string_descriptor_ascii(
+      this->mDeviceContext, desc.iManufacturer,
+      (uint8_t *)buffer, sizeof(buffer)) > 0)
   {
     this->mVendor = buffer;
   }
 
-  if (libusb_get_string_descriptor_ascii(this->mDeviceContext, desc.iProduct, (uint8_t *)buffer,
-    sizeof(buffer)) > 0)
+  if (libusb_get_string_descriptor_ascii(
+      this->mDeviceContext, desc.iProduct, (uint8_t *)buffer,
+      sizeof(buffer)) > 0)
   {
     this->mProduct = buffer;
   }
 
-  printf("[usb] opened '%s %s' (vendor=%#04x product=%#04x serial=%s)\n", this->mVendor.c_str(),
+  printf(
+    "[usb] opened '%s %s' (vendor=%#04x product=%#04x serial=%s)\n", this->mVendor.c_str(),
     this->mProduct.c_str(), this->mVendorID, this->mProductID, this->mSerial.c_str());
   return true;
 }
@@ -67,7 +72,8 @@ bool USB_Device::Open(uint16_t vendorID, uint16_t productID, const char *serial)
 void USB_Device::Close()
 {
   if (this->mDeviceContext != NULL) {
-    printf("[usb] closing device '%s %s' (vendor=%#04x product=%#04x serial=%s)\n",
+    printf(
+      "[usb] closing device '%s %s' (vendor=%#04x product=%#04x serial=%s)\n",
       this->mVendor.c_str(), this->mProduct.c_str(), this->mVendorID, this->mProductID,
       this->mSerial.c_str());
     libusb_close(this->mDeviceContext);
@@ -80,15 +86,15 @@ void USB_Device::Close()
   }
 }
 
-libusb_device * USB_Device::Find(uint16_t vendorID, uint16_t productID, const char *serial)
+libusb_device * USB_Device::Find(uint16_t vendorID, uint16_t productID, const char * serial)
 {
-    // open USB context
+  // open USB context
   if (!this->mUSBContext && libusb_init(&this->mUSBContext) != 0) {
     printf("[usb] failed to create libusb context\n");
     return NULL;
   }
 
-  libusb_device **devList;
+  libusb_device ** devList;
   const uint32_t numDevices = libusb_get_device_list(this->mUSBContext, &devList);
   printf("[usb] %u devices\n\n", numDevices);
   for (uint32_t n = 0; n < numDevices; n++) {
@@ -97,7 +103,8 @@ libusb_device * USB_Device::Find(uint16_t vendorID, uint16_t productID, const ch
       continue;
     }
 
-    printf("    [%02u] \tvendor %#04x\tproduct %#04x\tserial %d\n", n, desc.idVendor,
+    printf(
+      "    [%02u] \tvendor %#04x\tproduct %#04x\tserial %d\n", n, desc.idVendor,
       desc.idProduct, desc.iSerialNumber);
     if (vendorID != 0 && vendorID != desc.idVendor) {
       continue;
@@ -106,17 +113,19 @@ libusb_device * USB_Device::Find(uint16_t vendorID, uint16_t productID, const ch
       continue;
     }
     if (serial != NULL) {
-      libusb_device_handle *deviceCtx;
+      libusb_device_handle * deviceCtx;
       if (libusb_open(devList[n], &deviceCtx) != 0) {
-        printf("[usb] failed to open USB device for reading serial (vendor=%#04x product %#04x)\n",
+        printf(
+          "[usb] failed to open USB device for reading serial (vendor=%#04x product %#04x)\n",
           desc.idVendor, desc.idProduct);
         continue;
       }
 
-            // get serial number
+      // get serial number
       char buffer[512];
       memset(buffer, 0, sizeof(buffer));
-      libusb_get_string_descriptor_ascii(deviceCtx, desc.iSerialNumber, (uint8_t *)buffer,
+      libusb_get_string_descriptor_ascii(
+        deviceCtx, desc.iSerialNumber, (uint8_t *)buffer,
         sizeof(buffer));
       libusb_close(deviceCtx);
       if (strcmp(serial, buffer) == 0) {
@@ -127,17 +136,19 @@ libusb_device * USB_Device::Find(uint16_t vendorID, uint16_t productID, const ch
     return devList[n];
   }
 
-  printf("[usb] couldn't find device with vendor=%#04x product=%#04x serial=%s\n", vendorID,
+  printf(
+    "[usb] couldn't find device with vendor=%#04x product=%#04x serial=%s\n", vendorID,
     productID, serial);
   return NULL;
 }
 
 bool USB_Device::ControlTransfer(
   uint8_t requestType, uint8_t request, uint16_t value,
-  uint16_t index, void *data, uint32_t size)
+  uint16_t index, void * data, uint32_t size)
 {
-  const int res = libusb_control_transfer(this->mDeviceContext, requestType, request, value, index,
-      (uint8_t *)data, size, 5000);
+  const int res = libusb_control_transfer(
+    this->mDeviceContext, requestType, request, value, index,
+    (uint8_t *)data, size, 5000);
   if (res != (int)size) {
     printf(
       "[usb] usb control transfer failed (size=%i result=%i) (vendor='%s' product='%s' serial=%s\n",
@@ -155,7 +166,7 @@ bool USB_Device::ControlTransfer(
   return this->ControlTransfer(requestType, request, value, index, 0, 0);
 }
 
-bool USB_Device::DataTransfer(uint8_t requestType, uint8_t request, void *data, uint32_t size)
+bool USB_Device::DataTransfer(uint8_t requestType, uint8_t request, void * data, uint32_t size)
 {
   return this->ControlTransfer(requestType, request, 0, 0, data, size);
 }

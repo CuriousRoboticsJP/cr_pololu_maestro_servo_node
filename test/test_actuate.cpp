@@ -14,45 +14,46 @@ public:
   {
     this->last_command_ = TestMaestroNode::CommandState::Open;
 
-        // initialize servo data
+    // initialize servo data
     this->servoCommand = new double[TestMaestroNode::num_servos]();
     std::fill(this->servoCommand, this->servoCommand + TestMaestroNode::num_servos, 0.0);
     this->servoState = new double[TestMaestroNode::num_servos]();
     std::fill(this->servoState, this->servoState + TestMaestroNode::num_servos, 0.0);
 
-        // create a reentrant callback group
+    // create a reentrant callback group
     auto reentrant_group = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
     rclcpp::SubscriptionOptions sub_options;
     sub_options.callback_group = reentrant_group;
 
-        // hand state subscriber
+    // hand state subscriber
     this->sub_hand_state =
-      this->create_subscription<cr_hand_interfaces::msg::HandState>("/hand_state", 10,
-        [this](const cr_hand_interfaces::msg::HandState::SharedPtr msg)
-        {
-          this->servoState[0] = msg->palm.position[0];
-          this->servoState[1] = msg->thumb.position[0];
-          this->servoState[2] = msg->index.position[0];
-          this->servoState[3] = msg->middle.position[0];
-          this->servoState[4] = msg->ring.position[0];
-          this->servoState[5] = msg->little.position[0];
-          this->updateState();
-            }, sub_options);
+      this->create_subscription<cr_hand_interfaces::msg::HandState>(
+      "/hand_state", 10,
+      [this](const cr_hand_interfaces::msg::HandState::SharedPtr msg)
+      {
+        this->servoState[0] = msg->palm.position[0];
+        this->servoState[1] = msg->thumb.position[0];
+        this->servoState[2] = msg->index.position[0];
+        this->servoState[3] = msg->middle.position[0];
+        this->servoState[4] = msg->ring.position[0];
+        this->servoState[5] = msg->little.position[0];
+        this->updateState();
+      }, sub_options);
 
-        // hand command publisher
+    // hand command publisher
     this->pub_hand_command =
       this->create_publisher<cr_hand_interfaces::msg::HandCommand>("/hand_command", 10);
     this->exec_state_timer_ = this->create_wall_timer(
-            std::chrono::milliseconds(this->time_pub_command_),
+      std::chrono::milliseconds(this->time_pub_command_),
       [this]()
       {
         this->sendCommand();
-            });
+      });
   }
 
   ~TestMaestroNode()
   {
-        // explicitly destroy ros objects
+    // explicitly destroy ros objects
     this->pub_hand_command.reset();
     this->exec_state_timer_.reset();
     this->sub_hand_state.reset();
@@ -146,13 +147,13 @@ private:
   rclcpp::Subscription<cr_hand_interfaces::msg::HandState>::SharedPtr sub_hand_state;
 
   TestMaestroNode::CommandState last_command_;
-  double *servoCommand;
-  double *servoState;
+  double * servoCommand;
+  double * servoState;
 
   void sendCommand()
   {
     auto msg_HandCommand = cr_hand_interfaces::msg::HandCommand();
-    switch(this->last_command_) {
+    switch (this->last_command_) {
       case TestMaestroNode::CommandState::Open:
         msg_HandCommand.palm_pos_cmd = TestMaestroNode::PinchOpen::palm;
         msg_HandCommand.thumb_pos_cmd = TestMaestroNode::PinchOpen::thumb;
@@ -232,7 +233,7 @@ private:
     }
   }
 
-  bool compare(double *state, TestMaestroNode::CommandState commandState)
+  bool compare(double * state, TestMaestroNode::CommandState commandState)
   {
     bool ret_val = false;
     switch (commandState) {
@@ -298,7 +299,7 @@ private:
 
   bool compareDouble(double a, double b)
   {
-    return  std::fabs(a - b) <= TestMaestroNode::epsilon ? true : false;
+    return std::fabs(a - b) <= TestMaestroNode::epsilon ? true : false;
   }
 
 protected:

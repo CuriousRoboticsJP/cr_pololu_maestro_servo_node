@@ -10,10 +10,10 @@ MaestroDevice::MaestroDevice()
 {
 }
 
-MaestroDevice * MaestroDevice::Open(MaestroDevice::ProductID productID, const char *serial)
+MaestroDevice * MaestroDevice::Open(MaestroDevice::ProductID productID, const char * serial)
 {
-    // check for supported product
-  MaestroDevice *maestroDevice = new MaestroDevice();
+  // check for supported product
+  MaestroDevice * maestroDevice = new MaestroDevice();
   if (MaestroDevice::ProductID::Maestro_6ch == productID) {
     maestroDevice->productID = productID;
     maestroDevice->servoCount = 6;
@@ -23,18 +23,18 @@ MaestroDevice * MaestroDevice::Open(MaestroDevice::ProductID productID, const ch
     return NULL;
   }
 
-    // open the connection
-  USB_Device *usbDevice = (USB_Device *)maestroDevice;
+  // open the connection
+  USB_Device * usbDevice = (USB_Device *)maestroDevice;
   if (!usbDevice->Open(MaestroDevice::VendorID, (u_int16_t)productID, serial)) {
     delete maestroDevice;
     return NULL;
   }
 
-    // load parameters
+  // load parameters
   maestroDevice->servoMin = 992;
   maestroDevice->servoMax = 2000;
 
-    // initialize the device
+  // initialize the device
   maestroDevice->ResetErrors();
   maestroDevice->InitializeServos();
 
@@ -51,7 +51,7 @@ bool MaestroDevice::InitializeServos()
 
 bool MaestroDevice::SetPosition(uint8_t servo, uint16_t position)
 {
-  if(!this->ControlTransfer(0x40, MaestroProtocol::REQUEST_SET_TARGET, position, servo)) {
+  if (!this->ControlTransfer(0x40, MaestroProtocol::REQUEST_SET_TARGET, position, servo)) {
     printf("[Maestro] Failed set servo=%u position=%u\n", servo, position);
     return false;
   }
@@ -59,12 +59,12 @@ bool MaestroDevice::SetPosition(uint8_t servo, uint16_t position)
   return true;
 }
 
-bool MaestroDevice::GetServoStatus(MaestroProtocol::ServoStatus *servoStatus)
+bool MaestroDevice::GetServoStatus(MaestroProtocol::ServoStatus * servoStatus)
 {
   const int servoDataSize = sizeof(MaestroProtocol::MaestroVariables) +
     (this->GetServoCount() * sizeof(MaestroProtocol::ServoStatus));
   std::vector<uint8_t> buffer(servoDataSize);
-  uint8_t *data = buffer.data();
+  uint8_t * data = buffer.data();
   bool ret = this->DataTransfer(0xC0, MaestroProtocol::REQUEST_GET_VARIABLES, data, servoDataSize);
   if (ret) {
     for (auto i = 0; i < this->GetServoCount(); i++) {
@@ -84,15 +84,16 @@ bool MaestroDevice::ResetErrors()
 
 double MaestroDevice::ConvertToJointPosition(uint16_t position)
 {
-    // position is in quarter-microseconds; use floating point so the result is not truncated to 0 or 1
+  // position is in quarter-microseconds; use floating point so the result is not truncated to 0 or 1
   const double pulse = position / 4.0;
-  return std::max(pulse - this->servoMin,
+  return std::max(
+    pulse - this->servoMin,
     0.0) / static_cast<double>(this->servoMax - this->servoMin);
 }
 
 uint16_t MaestroDevice::ConvertToPWMPosition(double position)
 {
-    // keep commands inside the configured pulse range (0.0 = servoMin, 1.0 = servoMax)
+  // keep commands inside the configured pulse range (0.0 = servoMin, 1.0 = servoMax)
   position = std::clamp(position, 0.0, 1.0);
   return 4 * (position * (this->servoMax - this->servoMin) + this->servoMin);
 }
