@@ -62,8 +62,8 @@ install(TARGETS test_actuate
 
 #
 # Package files
-install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
-install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+# (config/ and launch/ do not exist in this package yet; installing them made
+#  the colcon install step fail. Add the install rules back with the folders.)
 
 
 if(BUILD_TESTING)

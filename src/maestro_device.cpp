@@ -1,7 +1,9 @@
 #include "maestro_device.h"
 
+#include <algorithm>
 #include <chrono>
 #include <thread>
+#include <vector>
 
 MaestroDevice::MaestroDevice() : USB_Device()
 {
@@ -64,7 +66,8 @@ bool MaestroDevice::SetPosition(uint8_t servo, uint16_t position)
 bool MaestroDevice::GetServoStatus(MaestroProtocol::ServoStatus *servoStatus)
 {
     const int servoDataSize = sizeof(MaestroProtocol::MaestroVariables) + (this->GetServoCount() * sizeof(MaestroProtocol::ServoStatus));
-    uint8_t *data = new uint8_t[servoDataSize];
+    std::vector<uint8_t> buffer(servoDataSize);
+    uint8_t *data = buffer.data();
     bool ret = this->DataTransfer(0xC0, MaestroProtocol::REQUEST_GET_VARIABLES, data, servoDataSize);
     if (ret)
     {
@@ -85,10 +88,14 @@ bool MaestroDevice::ResetErrors()
 
 double MaestroDevice::ConvertToJointPosition(uint16_t position)
 {
-    return (std::max((position / 4) - this->servoMin, 0)) / (this->servoMax - this->servoMin);
+    // position is in quarter-microseconds; use floating point so the result is not truncated to 0 or 1
+    const double pulse = position / 4.0;
+    return std::max(pulse - this->servoMin, 0.0) / static_cast<double>(this->servoMax - this->servoMin);
 }
 
 uint16_t MaestroDevice::ConvertToPWMPosition(double position)
 {
+    // keep commands inside the configured pulse range (0.0 = servoMin, 1.0 = servoMax)
+    position = std::clamp(position, 0.0, 1.0);
     return 4 * (position * (this->servoMax - this->servoMin) + this->servoMin);
 }
