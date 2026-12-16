@@ -85,6 +85,10 @@ public:
 
   static const uint16_t VendorID = 0x1FFB;       // Pololu Corporation
 
+  // Pulse widths in microseconds for command 0.0 and 1.0
+  static const uint16_t DefaultServoMinUs = 992;
+  static const uint16_t DefaultServoMaxUs = 2000;
+
   static MaestroDevice * Open(
     MaestroDevice::ProductID productID = MaestroDevice::ProductID::Maestro_6ch,
     const char * serial = NULL);
@@ -104,6 +108,10 @@ public:
   MaestroDevice::ProductID GetProductID() {return this->productID;}
 
   int GetServoCount() {return this->servoCount;}
+
+  uint16_t GetServoMinUs() {return this->servoMin;}
+
+  uint16_t GetServoMaxUs() {return this->servoMax;}
 
 protected:
   MaestroDevice();

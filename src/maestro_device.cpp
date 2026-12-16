@@ -31,8 +31,8 @@ MaestroDevice * MaestroDevice::Open(MaestroDevice::ProductID productID, const ch
   }
 
   // load parameters
-  maestroDevice->servoMin = 992;
-  maestroDevice->servoMax = 2000;
+  maestroDevice->servoMin = MaestroDevice::DefaultServoMinUs;
+  maestroDevice->servoMax = MaestroDevice::DefaultServoMaxUs;
 
   // initialize the device
   maestroDevice->ResetErrors();

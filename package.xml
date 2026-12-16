@@ -15,11 +15,18 @@
   <depend>cr_hand_interfaces</depend>
 
   <exec_depend>ros2launch</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>CRHand_URDF_description</exec_depend>
   <exec_depend>libusb-1.0</exec_depend>
 
   <build_depend>libusb-1.0-dev</build_depend>
   <build_export_depend>libusb-1.0-dev</build_export_depend>
 
+  <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
